@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年节日倒计时</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #ffebee 0%, #f3e5f5 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e91e63;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .holidays-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .holiday-card {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .holiday-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .holiday-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .holiday-dates {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .countdown-content {
+            padding: 20px;
+        }
+
+        .countdown-display {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+
+        .time-unit {
+            text-align: center;
+        }
+
+        .time-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        .holiday-description {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding: 10px;
+            background: rgba(255, 248, 225, 0.6);
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .holidays-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎊 2026年节日倒计时 🎊</h1>
+            <p class="subtitle">每一个节日都值得期待</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalHolidays">7</div>
+                <div class="stat-label">法定节假日</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalDays">32</div>
+                <div class="stat-label">假期总天数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="nextHoliday">-</div>
+                <div class="stat-label">距离下个节日</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="currentYear">2026</div>
+                <div class="stat-label">年份</div>
+            </div>
+        </div>
+
+        <div class="holidays-grid" id="holidaysGrid"></div>
+    </div>
+
+    <script>
+        // 2026年节假日数据
+        const holidays2026 = [
+            {
+                name: '元旦',
+                startDate: '2026-01-01',
+                endDate: '2026-01-03',
+                workDays: ['2026-01-04'],
+                description: '新年新气象'
+            },
+            {
+                name: '春节',
+                startDate: '2026-02-15',
+                endDate: '2026-02-23',
+                workDays: ['2026-02-14', '2026-02-28'],
+                description: '史上最长春节假期'
+            },
+            {
+                name: '清明节',
+                startDate: '2026-04-04',
+                endDate: '2026-04-06',
+                workDays: [],
+                description: '踏青祭祖'
+            },
+            {
+                name: '劳动节',
+                startDate: '2026-05-01',
+                endDate: '2026-05-05',
+                workDays: ['2026-05-09'],
+                description: '致敬劳动者'
+            },
+            {
+                name: '端午节',
+                startDate: '2026-06-19',
+                endDate: '2026-06-21',
+                workDays: [],
+                description: '龙舟竞渡'
+            },
+            {
+                name: '中秋节',
+                startDate: '2026-09-25',
+                endDate: '2026-09-27',
+                workDays: [],
+                description: '月圆人团圆'
+            },
+            {
+                name: '国庆节',
+                startDate: '2026-10-01',
+                endDate: '2026-10-07',
+                workDays: ['2026-09-20', '2026-10-10'],
+                description: '祖国华诞'
+            }
+        ];
+
+        // 核心倒计时逻辑
+        class HolidayCountdown {
+            constructor() {
+                this.holidays = holidays2026;
+                this.init();
+            }
+
+            init() {
+                this.renderHolidays();
+                this.updateStats();
+                this.startClock();
+            }
+
+            // 时间计算核心算法
+            calculateTimeDifference(targetDate) {
+                const now = new Date();
+                const target = new Date(targetDate);
+                const diff = target - now;
+
+                if (diff <= 0) {
+                    return { days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true };
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                return { days, hours, minutes, seconds, isPast: false };
+            }
+
+            // 获取节假日状态
+            getHolidayStatus(holiday) {
+                const now = new Date();
+                const start = new Date(holiday.startDate);
+                const end = new Date(holiday.endDate);
+
+                if (now < start) return 'upcoming';
+                if (now >= start && now <= end) return 'current';
+                return 'past';
+            }
+
+            // 渲染节假日卡片
+            renderHolidays() {
+                const grid = document.getElementById('holidaysGrid');
+                grid.innerHTML = '';
+
+                this.holidays.forEach((holiday, index) => {
+                    const status = this.getHolidayStatus(holiday);
+                    const timeDiff = this.calculateTimeDifference(holiday.startDate);
+                    const card = this.createHolidayCard(holiday, status, timeDiff, index);
+                    grid.appendChild(card);
+                });
+            }
+
+            // 创建节假日卡片
+            createHolidayCard(holiday, status, timeDiff, index) {
+                const card = document.createElement('div');
+                card.className = 'holiday-card';
+
+                card.innerHTML = `
+                    <div class="holiday-header">
+                        <div class="holiday-name">${holiday.name}</div>
+                        <div class="holiday-dates">${this.formatDateRange(holiday.startDate, holiday.endDate)}</div>
+                    </div>
+                    <div class="countdown-content">
+                        <div class="countdown-display">
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.days}</span>
+                                <span class="time-label">天</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.hours}</span>
+                                <span class="time-label">时</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.minutes}</span>
+                                <span class="time-label">分</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.seconds}</span>
+                                <span class="time-label">秒</span>
+                            </div>
+                        </div>
+                        <div class="holiday-description">
+                            ${holiday.description}
+                        </div>
+                    </div>
+                `;
+
+                return card;
+            }
+
+            // 格式化日期范围
+            formatDateRange(startDate, endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                const options = { month: 'short', day: 'numeric' };
+                
+                return `${start.toLocaleDateString('zh-CN', options)} - ${end.toLocaleDateString('zh-CN', options)}`;
+            }
+
+            // 更新统计信息
+            updateStats() {
+                const upcomingHolidays = this.holidays.filter(h => 
+                    this.getHolidayStatus(h) === 'upcoming'
+                );
+                
+                const totalDays = this.holidays.reduce((sum, holiday) => {
+                    const start = new Date(holiday.startDate);
+                    const end = new Date(holiday.endDate);
+                    return sum + Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                }, 0);
+
+                document.getElementById('totalDays').textContent = totalDays;
+
+                if (upcomingHolidays.length > 0) {
+                    const nextHoliday = upcomingHolidays[0];
+                    const timeDiff = this.calculateTimeDifference(nextHoliday.startDate);
+                    document.getElementById('nextHoliday').textContent = `${timeDiff.days}天`;
+                } else {
+                    document.getElementById('nextHoliday').textContent = '无';
+                }
+            }
+
+            // 启动时钟
+            startClock() {
+                setInterval(() => {
+                    this.updateCountdowns();
+                    this.updateStats();
+                }, 1000);
+            }
+
+            // 更新倒计时数字
+            updateCountdowns() {
+                const cards = document.querySelectorAll('.holiday-card');
+
+                cards.forEach((card, index) => {
+                    if (this.holidays[index]) {
+                        const holiday = this.holidays[index];
+                        const timeDiff = this.calculateTimeDifference(holiday.startDate);
+                        
+                        // 更新倒计时数字
+                        const timeValues = card.querySelectorAll('.time-value');
+                        if (timeValues.length >= 4) {
+                            timeValues[0].textContent = timeDiff.days;
+                            timeValues[1].textContent = timeDiff.hours;
+                            timeValues[2].textContent = timeDiff.minutes;
+                            timeValues[3].textContent = timeDiff.seconds;
+                        }
+                    }
+                });
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            new HolidayCountdown();
+        });
+    </script>
+</body>
+</html>
