@@ -41,6 +41,37 @@
             font-size: 1rem;
         }
 
+        .switch-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .switch-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .switch-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .switch-button:active {
+            transform: translateY(0);
+        }
+
+        .view-hidden {
+            display: none;
+        }
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -151,11 +182,15 @@
 <body>
     <div class="container">
         <header>
-            <h1>🎊 2026年节日倒计时 🎊</h1>
-            <p class="subtitle">每一个节日都值得期待</p>
+            <h1 id="mainTitle">🎊 2026年节日倒计时 🎊</h1>
+            <p class="subtitle" id="mainSubtitle">每一个节日都值得期待</p>
         </header>
 
-        <div class="stats-grid">
+        <div class="switch-container">
+            <button class="switch-button" id="switchButton">切换到24节气</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
             <div class="stat-card">
                 <div class="stat-number" id="totalHolidays">7</div>
                 <div class="stat-label">法定节假日</div>
@@ -175,9 +210,38 @@
         </div>
 
         <div class="holidays-grid" id="holidaysGrid"></div>
+        <div class="holidays-grid view-hidden" id="solarTermsGrid"></div>
     </div>
 
     <script>
+        // 2026年24节气数据
+        const solarTerms2026 = [
+            { name: '立春', date: '2026-02-04', description: '万物复苏，春回大地' },
+            { name: '雨水', date: '2026-02-19', description: '春雨绵绵，润物无声' },
+            { name: '惊蛰', date: '2026-03-05', description: '春雷乍动，万物复苏' },
+            { name: '春分', date: '2026-03-20', description: '昼夜平分，春暖花开' },
+            { name: '清明', date: '2026-04-04', description: '气清景明，万物皆显' },
+            { name: '谷雨', date: '2026-04-20', description: '雨生百谷，春意盎然' },
+            { name: '立夏', date: '2026-05-05', description: '夏日初至，万物繁茂' },
+            { name: '小满', date: '2026-05-21', description: '麦粒渐满，小得盈满' },
+            { name: '芒种', date: '2026-06-05', description: '有芒之种，忙收忙种' },
+            { name: '夏至', date: '2026-06-21', description: '日长之至，日影短至' },
+            { name: '小暑', date: '2026-07-07', description: '暑气渐起，温风至' },
+            { name: '大暑', date: '2026-07-23', description: '一年最热，万物极盛' },
+            { name: '立秋', date: '2026-08-07', description: '秋意渐起，凉风至' },
+            { name: '处暑', date: '2026-08-23', description: '暑气渐消，秋高气爽' },
+            { name: '白露', date: '2026-09-07', description: '露凝而白，秋意渐浓' },
+            { name: '秋分', date: '2026-09-23', description: '昼夜平分，秋色平分' },
+            { name: '寒露', date: '2026-10-08', description: '露气寒冷，将凝结也' },
+            { name: '霜降', date: '2026-10-23', description: '气肃而凝，露结为霜' },
+            { name: '立冬', date: '2026-11-07', description: '冬之始也，万物收藏' },
+            { name: '小雪', date: '2026-11-22', description: '雪意渐起，寒意渐浓' },
+            { name: '大雪', date: '2026-12-07', description: '雪盛也，至此而雪盛' },
+            { name: '冬至', date: '2026-12-22', description: '日短之至，日影长至' },
+            { name: '小寒', date: '2026-01-06', description: '寒气渐起，冷气积久' },
+            { name: '大寒', date: '2026-01-20', description: '一年最冷，寒气逆极' }
+        ];
+
         // 2026年节假日数据
         const holidays2026 = [
             {
@@ -235,13 +299,75 @@
         class HolidayCountdown {
             constructor() {
                 this.holidays = holidays2026;
+                this.solarTerms = solarTerms2026;
+                this.currentView = 'holidays'; // 'holidays' 或 'solarTerms'
                 this.init();
             }
 
             init() {
+                this.setupSwitchButton();
                 this.renderHolidays();
+                this.renderSolarTerms();
                 this.updateStats();
                 this.startClock();
+                // 确保初始状态正确：显示节日，隐藏24节气
+                this.ensureInitialState();
+            }
+
+            // 确保初始状态正确
+            ensureInitialState() {
+                const holidaysGrid = document.getElementById('holidaysGrid');
+                const solarTermsGrid = document.getElementById('solarTermsGrid');
+                const statsGrid = document.getElementById('statsGrid');
+                
+                // 确保节日视图显示，24节气视图隐藏
+                holidaysGrid.style.display = 'grid';
+                solarTermsGrid.style.display = 'none';
+                statsGrid.style.display = 'grid';
+            }
+
+            // 设置切换按钮
+            setupSwitchButton() {
+                const switchButton = document.getElementById('switchButton');
+                switchButton.addEventListener('click', () => {
+                    this.toggleView();
+                });
+            }
+
+            // 切换视图
+            toggleView() {
+                const holidaysGrid = document.getElementById('holidaysGrid');
+                const solarTermsGrid = document.getElementById('solarTermsGrid');
+                const switchButton = document.getElementById('switchButton');
+                const mainTitle = document.getElementById('mainTitle');
+                const mainSubtitle = document.getElementById('mainSubtitle');
+                const statsGrid = document.getElementById('statsGrid');
+
+                if (this.currentView === 'holidays') {
+                    // 切换到24节气视图
+                    this.currentView = 'solarTerms';
+                    // 先隐藏所有元素
+                    holidaysGrid.style.display = 'none';
+                    statsGrid.style.display = 'none';
+                    // 再显示24节气元素
+                    solarTermsGrid.style.display = 'grid';
+                    // 更新按钮和标题
+                    switchButton.textContent = '切换到节日';
+                    mainTitle.textContent = '🌿 2026年24节气倒计时 🌿';
+                    mainSubtitle.textContent = '感受四季轮回，品味自然之美';
+                } else {
+                    // 切换到节日视图
+                    this.currentView = 'holidays';
+                    // 先隐藏24节气元素
+                    solarTermsGrid.style.display = 'none';
+                    // 再显示节日相关元素
+                    holidaysGrid.style.display = 'grid';
+                    statsGrid.style.display = 'grid';
+                    // 更新按钮和标题
+                    switchButton.textContent = '切换到24节气';
+                    mainTitle.textContent = '🎊 2026年节日倒计时 🎊';
+                    mainSubtitle.textContent = '每一个节日都值得期待';
+                }
             }
 
             // 时间计算核心算法
@@ -284,6 +410,66 @@
                     const card = this.createHolidayCard(holiday, status, timeDiff, index);
                     grid.appendChild(card);
                 });
+            }
+
+            // 渲染24节气卡片
+            renderSolarTerms() {
+                const grid = document.getElementById('solarTermsGrid');
+                grid.innerHTML = '';
+
+                // 按日期排序，确保显示顺序正确
+                const sortedTerms = this.solarTerms.map((term, index) => ({ ...term, originalIndex: index }))
+                    .sort((a, b) => {
+                        return new Date(a.date) - new Date(b.date);
+                    });
+
+                sortedTerms.forEach((term) => {
+                    const timeDiff = this.calculateTimeDifference(term.date);
+                    const card = this.createSolarTermCard(term, timeDiff);
+                    grid.appendChild(card);
+                });
+            }
+
+            // 创建24节气卡片
+            createSolarTermCard(term, timeDiff) {
+                const card = document.createElement('div');
+                card.className = 'holiday-card';
+                card.setAttribute('data-term-date', term.date);
+
+                const date = new Date(term.date);
+                const dateStr = date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+
+                card.innerHTML = `
+                    <div class="holiday-header">
+                        <div class="holiday-name">${term.name}</div>
+                        <div class="holiday-dates">${dateStr}</div>
+                    </div>
+                    <div class="countdown-content">
+                        <div class="countdown-display">
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.days}</span>
+                                <span class="time-label">天</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.hours}</span>
+                                <span class="time-label">时</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.minutes}</span>
+                                <span class="time-label">分</span>
+                            </div>
+                            <div class="time-unit">
+                                <span class="time-value">${timeDiff.seconds}</span>
+                                <span class="time-label">秒</span>
+                            </div>
+                        </div>
+                        <div class="holiday-description">
+                            ${term.description}
+                        </div>
+                    </div>
+                `;
+
+                return card;
             }
 
             // 创建节假日卡片
@@ -366,14 +552,31 @@
 
             // 更新倒计时数字
             updateCountdowns() {
-                const cards = document.querySelectorAll('.holiday-card');
-
-                cards.forEach((card, index) => {
+                // 更新节日倒计时
+                const holidayCards = document.querySelectorAll('#holidaysGrid .holiday-card');
+                holidayCards.forEach((card, index) => {
                     if (this.holidays[index]) {
                         const holiday = this.holidays[index];
                         const timeDiff = this.calculateTimeDifference(holiday.startDate);
                         
-                        // 更新倒计时数字
+                        const timeValues = card.querySelectorAll('.time-value');
+                        if (timeValues.length >= 4) {
+                            timeValues[0].textContent = timeDiff.days;
+                            timeValues[1].textContent = timeDiff.hours;
+                            timeValues[2].textContent = timeDiff.minutes;
+                            timeValues[3].textContent = timeDiff.seconds;
+                        }
+                    }
+                });
+
+                // 更新24节气倒计时
+                const termCards = document.querySelectorAll('#solarTermsGrid .holiday-card');
+                termCards.forEach((card) => {
+                    const termDate = card.getAttribute('data-term-date');
+                    const term = this.solarTerms.find(t => t.date === termDate);
+                    if (term) {
+                        const timeDiff = this.calculateTimeDifference(term.date);
+                        
                         const timeValues = card.querySelectorAll('.time-value');
                         if (timeValues.length >= 4) {
                             timeValues[0].textContent = timeDiff.days;
